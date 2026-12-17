@@ -556,3 +556,11 @@ Notes for anything touching Session 3+:
 
 - **Session 1 Gold:** break-the-boundary experiments written up in `BOUNDARY.md`, a "How to run" section in `README.md`, `git tag v0.1`.
 - **Session 2 Gold** (on `feature/gold`): `app/(admin)/layout.tsx` with a sidebar + `app/(admin)/admin/page.tsx`; `app/resources/[id]/loading.tsx` (remove any fake delay afterwards); `@theme` brand tokens in `globals.css` (`--color-brand: #1B2A4A; --color-accent: #E8573A;`); `dark:` variants; a `?type=` filter on `/resources` via `await props.searchParams`; `ROUTES.md`; `git tag v0.2`.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

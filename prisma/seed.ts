@@ -7,6 +7,7 @@ async function main() {
   await prisma.resource.deleteMany();
   await prisma.building.deleteMany();
 
+  // Using findUniqueOrThrow is more efficient than storing the create
   await prisma.building.create({
     data: { slug: "htdc", name: "Hi-Tech Digital Centre" },
   });

@@ -2,6 +2,7 @@ import { getBookings } from "@/lib/data";
 import { formatSlot } from "@/lib/format";
 import Link from "next/link";
 import { connection } from "next/server";
+import { notFound } from "next/navigation";
 
 export const metadata = {
   title: "My bookings",
@@ -43,6 +44,11 @@ export default async function BookingsPage() {
                   </td>
                   <td>{b.resource.building.name}</td>
                   <td>{formatSlot(b.startsAt, b.endsAt)}</td>
+                  <td>
+                    <Link href={`/bookings/${b.id}`} className="underline">
+                      {formatSlot(b.startsAt, b.endsAt)}
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>

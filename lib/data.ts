@@ -1,10 +1,14 @@
 import "server-only"; // Cannot be used by client components
 import { prisma } from "@/lib/prisma";
+import type { ResourceType } from "@prisma/client";
 
 // Every building, A to Z, with how many resources it has.
 // Select, not include: only the fields the page shows leave the database.
-export async function getBuildings() {
+export async function getBuildings(without?: ResourceType) {
   return prisma.building.findMany({
+    where: {
+      resources: without ? { none: { type: without } } : undefined,
+    },
     orderBy: { name: "asc" },
     // Only the fields you list leave the database
     select: {
@@ -46,6 +50,24 @@ export async function getBookings() {
   });
 }
 
+// The id arrives as text. "abc" becomes NaN, and NaN makes Prisma
+// throw an error, so if it isn't a whole number, it's not found.
+export async function getBooking(idFromUrl: string) {
+  const id = Number(idFromUrl);
+  if (!Number.isInteger(id)) return null;
+
+  return prisma.booking.findUnique({
+    where: { id },
+    select: {
+      startsAt: true,
+      endsAt: true,
+      resource: {
+        select: { name: true, building: { select: { name: true } } },
+      },
+    },
+  });
+}
+
 export async function getBookingsForResource(slug: string) {
   return prisma.booking.findMany({
     orderBy: {
@@ -70,6 +92,15 @@ export async function getBookingsForResource(slug: string) {
   });
 }
 
+export async function getTypes() {
+  const rows = await prisma.resource.findMany({
+    distinct: ["type"],
+    orderBy: { type: "asc" },
+    select: { type: true },
+  });
+  return rows.map((row) => row.type);
+}
+
 // One resource by its slug, or null if there isn't one.
 export async function getResource(slug: string) {
   return prisma.resource.findUnique({
@@ -90,8 +121,11 @@ export async function getResource(slug: string) {
 }
 
 // All resources by their slug, or an empty array if there aren't any.
-export async function getResources() {
+export async function getResources(type?: ResourceType) {
   return prisma.resource.findMany({
+    where: {
+      type,
+    },
     orderBy: {
       name: "asc",
     },

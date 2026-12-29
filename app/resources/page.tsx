@@ -9,6 +9,15 @@ export const metadata = {
 };
 
 const filterLink = "capitalize underline aria-[current=page]:font-bold";
+const sizes = [5, 10, 25];
+
+// Every link carries both filters, so choosing one keeps the other.
+function hrefFor(type?: string, min?: number) {
+  const params = new URLSearchParams();
+  if (type) params.set("type", type);
+  if (min) params.set("min", String(min));
+  return `/resources?${params}`;
+}
 
 export default async function ResourcesPage({
   searchParams,
@@ -17,10 +26,12 @@ export default async function ResourcesPage({
 
   const types = await getTypes();
   const type = types.find((t) => t === query.type);
-
   if (query.type !== undefined && !type) notFound();
 
-  const resources = await getResources(type);
+  const min = query.min === undefined ? undefined : Number(query.min);
+  if (min !== undefined && (!Number.isInteger(min) || min < 1)) notFound(); // Cannot be below 1 or decimal. Empty defaults to 0.
+
+  const resources = await getResources(type, min);
 
   return (
     <>
@@ -40,6 +51,26 @@ export default async function ResourcesPage({
             className={filterLink}
           >
             {t}
+          </Link>
+        ))}
+      </nav>
+
+      <nav aria-label="Filter by size">
+        <Link
+          href={hrefFor(type)}
+          className={filterLink}
+          aria-current={min ? undefined : "page"}
+        >
+          Any size
+        </Link>
+        {sizes.map((s) => (
+          <Link
+            key={s}
+            href={hrefFor(type, s)}
+            aria-current={s === min ? "page" : undefined}
+            className={filterLink}
+          >
+            {s}+ seats
           </Link>
         ))}
       </nav>

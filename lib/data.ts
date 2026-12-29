@@ -121,10 +121,13 @@ export async function getResource(slug: string) {
 }
 
 // All resources by their slug, or an empty array if there aren't any.
-export async function getResources(type?: ResourceType) {
+export async function getResources(type?: ResourceType, min?: number) {
   return prisma.resource.findMany({
     where: {
       type,
+      capacity: {
+        gte: min,
+      },
     },
     orderBy: {
       name: "asc",
